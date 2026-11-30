@@ -53,10 +53,10 @@ Each recipe follows the same pattern:
 [`make_gif()`](https://mjfrigaard.github.io/ghreadme/reference/make_gif.md)
 is exported from `ghreadme` and handles collecting the PNGs, building a
 per-frame delay vector, and calling
-[`gifski::gifski()`](https://r-rust.r-universe.dev/gifski/reference/gifski.html).
-The `first_duration` and `last_duration` arguments let you hold the
-opening and closing frames longer so readers have time to register the
-start and end states.
+[`gifski::gifski()`](https://rdrr.io/pkg/gifski/man/gifski.html). The
+`first_duration` and `last_duration` arguments let you hold the opening
+and closing frames longer so readers have time to register the start and
+end states.
 
 The three recipes below all follow this pattern and only differ in
 *what* is plotted on each frame.
@@ -197,12 +197,12 @@ make_gif(punch_dir, "punchcard.gif",
   draw with the `grid`/`spiralize` graphics system rather than returning
   ggplot objects. They are already compatible with the
   [`ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html) +
-  [`gifski::gifski()`](https://r-rust.r-universe.dev/gifski/reference/gifski.html)
+  [`gifski::gifski()`](https://rdrr.io/pkg/gifski/man/gifski.html)
   approach used here — save each frame with
   [`grDevices::png()`](https://rdrr.io/r/grDevices/png.html) /
   [`dev.off()`](https://rdrr.io/r/grDevices/dev.html) and pass the
   resulting file list directly to
-  [`gifski::gifski()`](https://r-rust.r-universe.dev/gifski/reference/gifski.html).
+  [`gifski::gifski()`](https://rdrr.io/pkg/gifski/man/gifski.html).
 
 - **Rank by stars.** The punchcard recipe ranks repos by commit count.
   To rank by GitHub stars instead, ask

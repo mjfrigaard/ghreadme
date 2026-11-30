@@ -7,9 +7,9 @@
 <title>Animating Git visualizations with gifski • ghreadme</title>
 <script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Ubuntu-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Ubuntu_Mono-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Fira_Sans_Condensed-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Ubuntu-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Ubuntu_Mono-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Fira_Sans_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Animating Git visualizations with gifski">
@@ -119,7 +119,7 @@ here would use <code>stats$commits</code> in place of the bare
 </ol>
 <p><code><a href="../reference/make_gif.html">make_gif()</a></code> is exported from <code>ghreadme</code> and
 handles collecting the PNGs, building a per-frame delay vector, and
-calling <code><a href="https://r-rust.r-universe.dev/gifski/reference/gifski.html" class="external-link">gifski::gifski()</a></code>. The <code>first_duration</code>
+calling <code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code>. The <code>first_duration</code>
 and <code>last_duration</code> arguments let you hold the opening and
 closing frames longer so readers have time to register the start and end
 states.</p>
@@ -253,10 +253,10 @@ x-axis stays fixed across frames.</p></li>
 <code><a href="../reference/spiral_horizon_plot.html">spiral_horizon_plot()</a></code> draw with the
 <code>grid</code>/<code>spiralize</code> graphics system rather than
 returning ggplot objects. They are already compatible with the
-<code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code> + <code><a href="https://r-rust.r-universe.dev/gifski/reference/gifski.html" class="external-link">gifski::gifski()</a></code> approach used here
+<code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code> + <code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code> approach used here
 — save each frame with <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">grDevices::png()</a></code> /
 <code><a href="https://rdrr.io/r/grDevices/dev.html" class="external-link">dev.off()</a></code> and pass the resulting file list directly to
-<code><a href="https://r-rust.r-universe.dev/gifski/reference/gifski.html" class="external-link">gifski::gifski()</a></code>.</p></li>
+<code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code>.</p></li>
 <li>
 <p><strong>Rank by stars.</strong> The punchcard recipe ranks repos
 by commit count. To rank by GitHub stars instead, ask

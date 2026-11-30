@@ -3,7 +3,7 @@
 Collects every `.png` file in `frame_dir` (sorted alphabetically),
 builds a per-frame delay vector with distinct hold times for the first
 and last frames, and writes the result to a GIF via
-[`gifski::gifski()`](https://r-rust.r-universe.dev/gifski/reference/gifski.html).
+[`gifski::gifski()`](https://rdrr.io/pkg/gifski/man/gifski.html).
 
 ## Usage
 

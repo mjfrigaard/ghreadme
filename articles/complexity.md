@@ -60,8 +60,8 @@ Any function or R6 class whose name never appears in a file under
 - `.gh_collect_stars`
 - `.gh_collect_search`
 - `use_profile_readme`
-- `get_gh_badge`
 - `use_profile_readme_action`
+- `get_gh_badge`
 
 This list comes from a name match, not line coverage. A function called
 only through another function is listed, and so is a Shiny module tested

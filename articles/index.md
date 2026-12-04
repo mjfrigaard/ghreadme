@@ -2,6 +2,8 @@
 
 ### All vignettes
 
+- [Call
+  stacks](https://mjfrigaard.github.io/ghreadme/articles/call-stacks.md):
 - [Code
   complexity](https://mjfrigaard.github.io/ghreadme/articles/complexity.md):
 - [Pulling stars, issues, and pull

@@ -2,6 +2,8 @@
 
 ### All vignettes
 
+- [Code
+  complexity](https://mjfrigaard.github.io/ghreadme/articles/complexity.md):
 - [Pulling stars, issues, and pull
   requests](https://mjfrigaard.github.io/ghreadme/articles/gh-stats.md):
 - [Getting started with

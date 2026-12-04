@@ -33,9 +33,12 @@ Suggests:
     bslib,
     scales,
     spiralize,
+    stackcallr,
     testthat (>= 3.0.0),
     tibble,
     tidyr
+Remotes:
+    mjfrigaard/stackcallr
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.0.0

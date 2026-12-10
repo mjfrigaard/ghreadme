@@ -1,13 +1,13 @@
 ---
 title: "Pulling stars, issues, and pull requests"
-output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Pulling stars, issues, and pull requests}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r}
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment  = "#>",
@@ -32,7 +32,8 @@ account; with a fine-grained PAT (read-only `Metadata`, `Contents`, and
 endpoint used by `include = c("issues", "prs")` has its own per-query
 ceiling of 1,000 results.
 
-```{r auth}
+```{r}
+#| label: auth
 # In your .Renviron or a session:
 # GITHUB_PAT=ghp_xxx
 Sys.getenv("GITHUB_PAT") != ""
@@ -44,7 +45,8 @@ Calling the function with no `include` argument preserves the original
 behavior: a single tibble of commits, with derived `date`, `hour`,
 `weekday`, and `year` columns ready for the plotting helpers.
 
-```{r commits}
+```{r}
+#| label: commits
 library(ghreadme)
 
 commits <- collect_git_commits(
@@ -61,7 +63,8 @@ head(commits)
 star, fork, and watcher counts plus the language and description. Rows are
 sorted in descending order of stars.
 
-```{r stars}
+```{r}
+#| label: stars
 stats <- collect_git_commits(
   user    = "your-username",
   include = "stars"
@@ -71,7 +74,8 @@ stats$stars
 
 A common use is a "top-starred repos" bar chart in the README:
 
-```{r stars-plot}
+```{r}
+#| label: stars-plot
 library(ggplot2)
 
 stats$stars |>
@@ -97,7 +101,8 @@ you opened (not just on your own repos). Each row carries `repo`
 (`owner/name`), `number`, `title`, `state`, `created_at`, `closed_at`, and
 the issue `url`.
 
-```{r issues}
+```{r}
+#| label: issues
 stats <- collect_git_commits(
   user    = "your-username",
   include = "issues"
@@ -107,7 +112,8 @@ stats$issues
 
 A small "issues opened per year, by state" summary:
 
-```{r issues-summary}
+```{r}
+#| label: issues-summary
 library(dplyr)
 
 stats$issues |>
@@ -121,7 +127,8 @@ stats$issues |>
 `include = "prs"` shares the schema of `issues` but filters the search
 with `type:pr`. The same `state` field (`open` or `closed`) applies.
 
-```{r prs}
+```{r}
+#| label: prs
 stats <- collect_git_commits(
   user    = "your-username",
   include = "prs"
@@ -133,7 +140,8 @@ A "merge rate" approximation, treating `closed` PRs as merged (the search
 endpoint does not distinguish merged from closed-without-merging; pull the
 detail endpoint per PR if you need that):
 
-```{r prs-summary}
+```{r}
+#| label: prs-summary
 stats$prs |>
   count(state) |>
   mutate(pct = n / sum(n))
@@ -144,7 +152,8 @@ stats$prs |>
 Passing multiple values to `include` switches the return type from a
 single tibble to a named list, with one element per requested type.
 
-```{r everything}
+```{r}
+#| label: everything
 stats <- collect_git_commits(
   user    = "your-username",
   emails  = "you@example.com",
@@ -158,7 +167,8 @@ names(stats)
 A one-shot "profile stats" summary suitable for the top of a profile
 README:
 
-```{r summary-table}
+```{r}
+#| label: summary-table
 tibble::tibble(
   metric = c("Public repos", "Total stars", "Commits", "Issues opened",
              "Pull requests opened"),
@@ -180,7 +190,8 @@ to the API directly; for issues and pull requests they are translated to
 `created:>=YYYY-MM-DD` / `created:<=YYYY-MM-DD` qualifiers on the search
 query.
 
-```{r since-until}
+```{r}
+#| label: since-until
 this_year <- collect_git_commits(
   user    = "your-username",
   emails  = "you@example.com",
@@ -197,7 +208,8 @@ small tables or plots into the body. Because the call hits the API every
 knit, pair it with the scheduled rebuild from
 `use_profile_readme_action()` so the numbers stay fresh.
 
-```{r readme-pattern}
+```{r}
+#| label: readme-pattern
 # In README.Rmd:
 stats <- collect_git_commits(
   user    = "your-username",

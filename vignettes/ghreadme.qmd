@@ -1,13 +1,13 @@
 ---
 title: "Getting started with ghreadme"
-output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Getting started with ghreadme}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r}
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment  = "#>",
@@ -42,7 +42,8 @@ directory. The optional arguments fill in placeholders inside the template;
 omit them and the function writes `"Your Name"`-style placeholders you can
 edit by hand.
 
-```{r scaffold}
+```{r}
+#| label: scaffold
 library(ghreadme)
 
 use_profile_readme(
@@ -65,7 +66,8 @@ The result is a `README.Rmd` with three chunks:
 By default the function refuses to overwrite an existing `README.Rmd`. Pass
 `overwrite = TRUE` if you want to regenerate the scaffold.
 
-```{r scaffold-overwrite}
+```{r}
+#| label: scaffold-overwrite
 use_profile_readme(username = "mjfrigaard", overwrite = TRUE)
 ```
 
@@ -75,7 +77,8 @@ Render the file with `rmarkdown::render()` (or the *Knit* button in RStudio).
 This regenerates `README.md`, which is the file GitHub actually shows on your
 profile page.
 
-```{r knit}
+```{r}
+#| label: knit
 rmarkdown::render("README.Rmd")
 ```
 
@@ -101,20 +104,23 @@ Profile READMEs feel best when the stats and (optional) GIF stay current.
 - commits the regenerated `README.md` (and any GIF artifacts) if anything
   changed.
 
-```{r action}
+```{r}
+#| label: action
 use_profile_readme_action()
 ```
 
 Override the schedule by passing a different cron expression:
 
-```{r action-cron}
+```{r}
+#| label: action-cron
 use_profile_readme_action(cron = "0 6 * * 1")  # Mondays at 06:00 UTC
 ```
 
 If you maintain your own fork of `ghreadme`, point the workflow at it with
 the `repo` argument:
 
-```{r action-repo}
+```{r}
+#| label: action-repo
 use_profile_readme_action(repo = "your-user/your-fork")
 ```
 

@@ -1,13 +1,13 @@
 ---
 title: "Animating Git visualizations with gifski"
-output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Animating Git visualizations with gifski}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r, include = FALSE}
+```{r}
+#| include: false
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment  = "#>",
@@ -23,14 +23,16 @@ animation that highlights how your commit activity evolves over time.
 
 ## Prerequisites
 
-```{r install}
+```{r}
+#| label: install
 install.packages(c("gifski", "ggplot2"))
 ```
 
 The recipes below also assume the data-collection and `ggplot`-based plot
 helpers from `ghreadme`:
 
-```{r setup}
+```{r}
+#| label: setup
 library(ghreadme)
 
 stats <- collect_git_commits(
@@ -74,7 +76,8 @@ appear, lengthen, and overtake one another as your repos accumulate commits.
 > equals `date_begin` on the first iteration and no commits exist on that exact
 > day, `cumulative_line_plot()` will error with "No commits after filtering."
 
-```{r recipe-cumulative}
+```{r}
+#| label: recipe-cumulative
 date_seq <- seq(
   from = as.Date("2023-02-01"),  # one month after date_begin
   to   = max(stats$commits$date),
@@ -110,7 +113,8 @@ one more year of history, so the GIF builds toward the present. Because the
 plot's `date_begin` argument is honored during filtering, all you need to do
 is bump `date_end` to the end of the next year.
 
-```{r recipe-calendar}
+```{r}
+#| label: recipe-calendar
 years <- sort(unique(stats$commits$year))
 
 cal_dir <- file.path(tempdir(), "calendar-frames")
@@ -142,7 +146,8 @@ The third pattern cycles through repositories instead of through time. The
 through a deck of cards. The example below ranks repos by commit count;
 see the "Rank by stars" tip below for an API-backed alternative.
 
-```{r recipe-punchcard}
+```{r}
+#| label: recipe-punchcard
 top_repos <- stats$commits |>
   dplyr::count(repo, sort = TRUE) |>
   dplyr::slice_head(n = 6) |>
@@ -192,7 +197,8 @@ make_gif(punch_dir, "punchcard.gif",
   To rank by GitHub stars instead, ask `collect_git_commits()` for both
   types at once and pull the carousel order from the `stars` element:
 
-  ```{r tip-rank-by-stars}
+  ```{r}
+  #| label: tip-rank-by-stars
   stats <- collect_git_commits(
     user    = "your-username",
     emails  = "you@example.com",

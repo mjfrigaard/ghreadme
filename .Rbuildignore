@@ -6,6 +6,6 @@
 ^pkgdown$
 ^\.github$
 ^\.positai$
-^\.claude$
 ^dev$
 ^vignettes/articles$
+^vignettes/\.quarto$

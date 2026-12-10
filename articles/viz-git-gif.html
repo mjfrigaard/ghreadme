@@ -12,7 +12,9 @@
 <link href="../deps/IBM_Plex_Sans_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Animating Git visualizations with gifski">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="viz-git-gif_files/libs/quarto-html/popper.min.js"></script><script src="viz-git-gif_files/libs/quarto-html/tippy.umd.min.js"></script><link href="viz-git-gif_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="viz-git-gif_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Animating Git visualizations with gifski">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -37,7 +39,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/call-stacks.html">Call stacks</a></li>
-    <li><a class="dropdown-item" href="../articles/complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-health.html">Code health</a></li>
     <li><a class="dropdown-item" href="../articles/gh-stats.html">Pulling stars, issues, and pull requests</a></li>
     <li><a class="dropdown-item" href="../articles/viz-git-gif.html">Animating Git visualizations with gifski</a></li>
   </ul>
@@ -61,38 +64,34 @@
 
 
   </div>
-</nav><div class="container template-article">
-
-
-
-
+</nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Animating Git visualizations with gifski</h1>
-            
-      
 
-      <div class="d-none name"><code>viz-git-gif.Rmd</code></div>
+
+
+
+
+      <div class="d-none name"><code></code></div>
     </div>
 
-    
-    
-<p>The data visualization functions in <code>ghreadme</code> return
-<code>ggplot</code> objects, which means each call can be saved as a PNG
-frame with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code> and then stitched into an animated GIF
-with <a href="https://github.com/r-rust/gifski" class="external-link"><code>gifski</code></a>.
-This vignette walks through three patterns for turning a static plot
-into an animation that highlights how your commit activity evolves over
-time.</p>
-<div class="section level2">
-<h2 id="prerequisites">Prerequisites<a class="anchor" aria-label="anchor" href="#prerequisites"></a>
+
+
+
+
+
+    <p>The data visualization functions in <code>ghreadme</code> return <code>ggplot</code> objects, which means each call can be saved as a PNG frame with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code> and then stitched into an animated GIF with <a href="https://github.com/r-rust/gifski" class="external-link"><code>gifski</code></a>. This vignette walks through three patterns for turning a static plot into an animation that highlights how your commit activity evolves over time.</p>
+<section class="level2"><h2 id="prerequisites">Prerequisites<a class="anchor" aria-label="anchor" href="#prerequisites"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gifski"</span>, <span class="st">"ggplot2"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The recipes below also assume the data-collection and
-<code>ggplot</code>-based plot helpers from <code>ghreadme</code>:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+</div>
+<p>The recipes below also assume the data-collection and <code>ggplot</code>-based plot helpers from <code>ghreadme</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mjfrigaard.github.io/ghreadme/">ghreadme</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
@@ -100,49 +99,26 @@ time.</p>
 <span>  emails  <span class="op">=</span> <span class="st">"you@example.com"</span>,</span>
 <span>  include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"commits"</span>, <span class="st">"stars"</span>, <span class="st">"issues"</span>, <span class="st">"prs"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Calling <code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> with no
-<code>include</code> argument returns the original commits-only tibble
-shape, which is exactly what the plot functions expect. If you also want
-star counts, authored issues, or authored pull requests in the same
-call, see <a href="gh-stats.html"><code>vignette("gh-stats")</code></a>;
-the multi-include path returns a named list, in which case the recipes
-here would use <code>stats$commits</code> in place of the bare
-<code>commits</code> object.</p>
 </div>
-<div class="section level2">
-<h2 id="how-the-approach-works">How the approach works<a class="anchor" aria-label="anchor" href="#how-the-approach-works"></a>
+<p>Calling <code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> with no <code>include</code> argument returns the original commits-only tibble shape, which is exactly what the plot functions expect. If you also want star counts, authored issues, or authored pull requests in the same call, see <a href="gh-stats.html"><code>vignette("gh-stats")</code></a>; the multi-include path returns a named list, in which case the recipes here would use <code>stats$commits</code> in place of the bare <code>commits</code> object.</p>
+</section><section class="level2"><h2 id="how-the-approach-works">How the approach works<a class="anchor" aria-label="anchor" href="#how-the-approach-works"></a>
 </h2>
 <p>Each recipe follows the same pattern:</p>
-<ol style="list-style-type: decimal">
+<ol type="1">
 <li>Create a temporary directory for the PNG frames.</li>
-<li>Loop, building one ggplot per frame and writing it with
-<code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code>.</li>
+<li>Loop, building one ggplot per frame and writing it with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code>.</li>
 <li>Call <code><a href="../reference/make_gif.html">make_gif()</a></code> to assemble the frames into a GIF.</li>
 </ol>
-<p><code><a href="../reference/make_gif.html">make_gif()</a></code> is exported from <code>ghreadme</code> and
-handles collecting the PNGs, building a per-frame delay vector, and
-calling <code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code>. The <code>first_duration</code>
-and <code>last_duration</code> arguments let you hold the opening and
-closing frames longer so readers have time to register the start and end
-states.</p>
-<p>The three recipes below all follow this pattern and only differ in
-<em>what</em> is plotted on each frame.</p>
-</div>
-<div class="section level2">
-<h2 id="recipe-1-cumulative-commits-sliding-the-end-date">Recipe 1: cumulative commits, sliding the end date<a class="anchor" aria-label="anchor" href="#recipe-1-cumulative-commits-sliding-the-end-date"></a>
+<p><code><a href="../reference/make_gif.html">make_gif()</a></code> is exported from <code>ghreadme</code> and handles collecting the PNGs, building a per-frame delay vector, and calling <code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code>. The <code>first_duration</code> and <code>last_duration</code> arguments let you hold the opening and closing frames longer so readers have time to register the start and end states.</p>
+<p>The three recipes below all follow this pattern and only differ in <em>what</em> is plotted on each frame.</p>
+</section><section class="level2"><h2 id="recipe-1-cumulative-commits-sliding-the-end-date">Recipe 1: cumulative commits, sliding the end date<a class="anchor" aria-label="anchor" href="#recipe-1-cumulative-commits-sliding-the-end-date"></a>
 </h2>
-<p><code><a href="../reference/cumulative_line_plot.html">cumulative_line_plot()</a></code> already shows growth over time,
-but moving the <code>date_end</code> forward one month at a time makes
-that growth feel kinetic. The lines appear, lengthen, and overtake one
-another as your repos accumulate commits.</p>
+<p><code><a href="../reference/cumulative_line_plot.html">cumulative_line_plot()</a></code> already shows growth over time, but moving the <code>date_end</code> forward one month at a time makes that growth feel kinetic. The lines appear, lengthen, and overtake one another as your repos accumulate commits.</p>
 <blockquote>
-<p><strong>Note:</strong> Start <code>date_seq</code> one month
-<em>after</em> <code>date_begin</code>. If <code>date_end</code> equals
-<code>date_begin</code> on the first iteration and no commits exist on
-that exact day, <code><a href="../reference/cumulative_line_plot.html">cumulative_line_plot()</a></code> will error with “No
-commits after filtering.”</p>
+<p><strong>Note:</strong> Start <code>date_seq</code> one month <em>after</em> <code>date_begin</code>. If <code>date_end</code> equals <code>date_begin</code> on the first iteration and no commits exist on that exact day, <code><a href="../reference/cumulative_line_plot.html">cumulative_line_plot()</a></code> will error with “No commits after filtering.”</p>
 </blockquote>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">date_seq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span></span>
 <span>  from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2023-02-01"</span><span class="op">)</span>,  <span class="co"># one month after date_begin</span></span>
 <span>  to   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">stats</span><span class="op">$</span><span class="va">commits</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>,</span>
@@ -170,15 +146,11 @@ commits after filtering.”</p>
 <span>         width <span class="op">=</span> <span class="fl">1000</span>, height <span class="op">=</span> <span class="fl">600</span>,</span>
 <span>         first_duration <span class="op">=</span> <span class="fl">1</span>, frame_duration <span class="op">=</span> <span class="fl">0.4</span>, last_duration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="recipe-2-calendar-heatmap-year-by-year">Recipe 2: calendar heatmap, year by year<a class="anchor" aria-label="anchor" href="#recipe-2-calendar-heatmap-year-by-year"></a>
+</section><section class="level2"><h2 id="recipe-2-calendar-heatmap-year-by-year">Recipe 2: calendar heatmap, year by year<a class="anchor" aria-label="anchor" href="#recipe-2-calendar-heatmap-year-by-year"></a>
 </h2>
-<p><code><a href="../reference/calendar_heatmap_plot.html">calendar_heatmap_plot()</a></code> is a strong fit for a slow
-reveal: each frame adds one more year of history, so the GIF builds
-toward the present. Because the plot’s <code>date_begin</code> argument
-is honored during filtering, all you need to do is bump
-<code>date_end</code> to the end of the next year.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/calendar_heatmap_plot.html">calendar_heatmap_plot()</a></code> is a strong fit for a slow reveal: each frame adds one more year of history, so the GIF builds toward the present. Because the plot’s <code>date_begin</code> argument is honored during filtering, all you need to do is bump <code>date_end</code> to the end of the next year.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">years</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">stats</span><span class="op">$</span><span class="va">commits</span><span class="op">$</span><span class="va">year</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cal_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"calendar-frames"</span><span class="op">)</span></span>
@@ -202,15 +174,11 @@ is honored during filtering, all you need to do is bump
 <span>         width <span class="op">=</span> <span class="fl">1100</span>, height <span class="op">=</span> <span class="fl">700</span>,</span>
 <span>         first_duration <span class="op">=</span> <span class="fl">1</span>, frame_duration <span class="op">=</span> <span class="fl">1.2</span>, last_duration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="recipe-3-punchcard-carousel-across-repos">Recipe 3: punchcard carousel across repos<a class="anchor" aria-label="anchor" href="#recipe-3-punchcard-carousel-across-repos"></a>
+</section><section class="level2"><h2 id="recipe-3-punchcard-carousel-across-repos">Recipe 3: punchcard carousel across repos<a class="anchor" aria-label="anchor" href="#recipe-3-punchcard-carousel-across-repos"></a>
 </h2>
-<p>The third pattern cycles through repositories instead of through
-time. The <code><a href="../reference/punchcard_plot.html">punchcard_plot()</a></code> graph is rendered once per repo,
-so the GIF feels like flipping through a deck of cards. The example
-below ranks repos by commit count; see the “Rank by stars” tip below for
-an API-backed alternative.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>The third pattern cycles through repositories instead of through time. The <code><a href="../reference/punchcard_plot.html">punchcard_plot()</a></code> graph is rendered once per repo, so the GIF feels like flipping through a deck of cards. The example below ranks repos by commit count; see the “Rank by stars” tip below for an API-backed alternative.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">top_repos</span> <span class="op">&lt;-</span> <span class="va">stats</span><span class="op">$</span><span class="va">commits</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">repo</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_head</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -235,36 +203,17 @@ an API-backed alternative.</p>
 <span>         width <span class="op">=</span> <span class="fl">1000</span>, height <span class="op">=</span> <span class="fl">500</span>,</span>
 <span>         first_duration <span class="op">=</span> <span class="fl">1</span>, frame_duration <span class="op">=</span> <span class="fl">1.5</span>, last_duration <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="tips">Tips<a class="anchor" aria-label="anchor" href="#tips"></a>
+</section><section class="level2"><h2 id="tips">Tips<a class="anchor" aria-label="anchor" href="#tips"></a>
 </h2>
 <ul>
-<li><p><strong>Frame count vs file size.</strong> GIFs are uncompressed
-across frames, so a monthly cadence over five years (60 frames) renders
-nicely; a daily cadence produces a multi-megabyte file. Pick a step that
-yields 20–80 frames.</p></li>
-<li><p><strong>Final-frame hold.</strong> <code>last_duration</code> (in
-seconds) gives readers time to absorb the end state before the GIF
-loops. 3–5 seconds is a good range.</p></li>
-<li><p><strong>Consistent axes.</strong> Some plots auto-scale per
-frame, which makes axes jitter as data is added. If that bothers you,
-pass an explicit <code>date_begin</code> /<code>date_end</code> so the
-x-axis stays fixed across frames.</p></li>
-<li><p><strong>Spiral plots.</strong> <code><a href="../reference/spiral_points_plot.html">spiral_points_plot()</a></code>,
-<code><a href="../reference/spiral_heatmap_plot.html">spiral_heatmap_plot()</a></code>, and
-<code><a href="../reference/spiral_horizon_plot.html">spiral_horizon_plot()</a></code> draw with the
-<code>grid</code>/<code>spiralize</code> graphics system rather than
-returning ggplot objects. They are already compatible with the
-<code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code> + <code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code> approach used here
-— save each frame with <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">grDevices::png()</a></code> /
-<code><a href="https://rdrr.io/r/grDevices/dev.html" class="external-link">dev.off()</a></code> and pass the resulting file list directly to
-<code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code>.</p></li>
+<li><p><strong>Frame count vs file size.</strong> GIFs are uncompressed across frames, so a monthly cadence over five years (60 frames) renders nicely; a daily cadence produces a multi-megabyte file. Pick a step that yields 20–80 frames.</p></li>
+<li><p><strong>Final-frame hold.</strong> <code>last_duration</code> (in seconds) gives readers time to absorb the end state before the GIF loops. 3–5 seconds is a good range.</p></li>
+<li><p><strong>Consistent axes.</strong> Some plots auto-scale per frame, which makes axes jitter as data is added. If that bothers you, pass an explicit <code>date_begin</code> /<code>date_end</code> so the x-axis stays fixed across frames.</p></li>
+<li><p><strong>Spiral plots.</strong> <code><a href="../reference/spiral_points_plot.html">spiral_points_plot()</a></code>, <code><a href="../reference/spiral_heatmap_plot.html">spiral_heatmap_plot()</a></code>, and <code><a href="../reference/spiral_horizon_plot.html">spiral_horizon_plot()</a></code> draw with the <code>grid</code>/<code>spiralize</code> graphics system rather than returning ggplot objects. They are already compatible with the <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code> + <code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code> approach used here — save each frame with <code><a href="https://rdrr.io/r/grDevices/png.html" class="external-link">grDevices::png()</a></code> / <code><a href="https://rdrr.io/r/grDevices/dev.html" class="external-link">dev.off()</a></code> and pass the resulting file list directly to <code><a href="https://rdrr.io/pkg/gifski/man/gifski.html" class="external-link">gifski::gifski()</a></code>.</p></li>
 <li>
-<p><strong>Rank by stars.</strong> The punchcard recipe ranks repos
-by commit count. To rank by GitHub stars instead, ask
-<code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> for both types at once and pull the
-carousel order from the <code>stars</code> element:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p><strong>Rank by stars.</strong> The punchcard recipe ranks repos by commit count. To rank by GitHub stars instead, ask <code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> for both types at once and pull the carousel order from the <code>stars</code> element:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
 <span>  user    <span class="op">=</span> <span class="st">"your-username"</span>,</span>
 <span>  emails  <span class="op">=</span> <span class="st">"you@example.com"</span>,</span>
@@ -272,24 +221,162 @@ carousel order from the <code>stars</code> element:</p>
 <span><span class="op">)</span></span>
 <span><span class="va">top_repos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">stats</span><span class="op">$</span><span class="va">stars</span><span class="op">$</span><span class="va">repo</span>, <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="co"># then iterate with punchcard_plot(stats$commits, repo = top_repos[[i]], ...)</span></span></code></pre></div>
+</div>
 </li>
-</ul>
-</div>
-<div class="section level2">
-<h2 id="embedding-in-your-readme">Embedding in your README<a class="anchor" aria-label="anchor" href="#embedding-in-your-readme"></a>
+</ul></section><section class="level2"><h2 id="embedding-in-your-readme">Embedding in your README<a class="anchor" aria-label="anchor" href="#embedding-in-your-readme"></a>
 </h2>
-<p>Drop the rendered GIF into your profile <code>README.Rmd</code> the
-same way as any image — typically right above the badge block so it
-plays as soon as someone loads your profile:</p>
+<p>Drop the rendered GIF into your profile <code>README.Rmd</code> the same way as any image — typically right above the badge block so it plays as soon as someone loads your profile:</p>
 <pre><code>![](cumulative.gif)</code></pre>
-<p>Re-knit <code>README.Rmd</code> to refresh <code>README.md</code>,
-then commit the GIF alongside it. For an end-to-end setup (scaffolding
-the Rmd, scheduling re-knits via GitHub Actions), see <a href="ghreadme.html"><code>vignette("ghreadme")</code></a>.</p>
-</div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+<p>Re-knit <code>README.Rmd</code> to refresh <code>README.md</code>, then commit the GIF alongside it. For an end-to-end setup (scaffolding the Rmd, scheduling re-knits via GitHub Actions), see <a href="ghreadme.html"><code>vignette("ghreadme")</code></a>.</p>
+</section><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'light-border',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config);
+    }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>
-
 
 
     <footer><div class="pkgdown-footer-left">

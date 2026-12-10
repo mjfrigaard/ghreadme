@@ -12,7 +12,9 @@
 <link href="../deps/IBM_Plex_Sans_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Pulling stars, issues, and pull requests">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="gh-stats_files/libs/quarto-html/popper.min.js"></script><script src="gh-stats_files/libs/quarto-html/tippy.umd.min.js"></script><link href="gh-stats_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="gh-stats_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Pulling stars, issues, and pull requests">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -37,7 +39,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/call-stacks.html">Call stacks</a></li>
-    <li><a class="dropdown-item" href="../articles/complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-health.html">Code health</a></li>
     <li><a class="dropdown-item" href="../articles/gh-stats.html">Pulling stars, issues, and pull requests</a></li>
     <li><a class="dropdown-item" href="../articles/viz-git-gif.html">Animating Git visualizations with gifski</a></li>
   </ul>
@@ -61,56 +64,39 @@
 
 
   </div>
-</nav><div class="container template-article">
-
-
-
-
+</nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Pulling stars, issues, and pull requests</h1>
-            
-      
 
-      <div class="d-none name"><code>gh-stats.Rmd</code></div>
+
+
+
+
+      <div class="d-none name"><code></code></div>
     </div>
 
-    
-    
-<p><code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> historically returned one tibble:
-commit metadata across the user’s non-fork repos. As of v0.1.0 it
-accepts an <code>include</code> argument that opts in to richer
-GitHub-level activity data: per-repo <code>stars</code>, authored
-<code>issues</code>, and authored <code>prs</code>. This vignette walks
-through each new type, what the schema looks like, and a few patterns
-for turning the data into something you can embed in your profile
-README.</p>
-<div class="section level2">
-<h2 id="authentication">Authentication<a class="anchor" aria-label="anchor" href="#authentication"></a>
+
+
+
+
+
+    <p><code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> historically returned one tibble: commit metadata across the user’s non-fork repos. As of v0.1.0 it accepts an <code>include</code> argument that opts in to richer GitHub-level activity data: per-repo <code>stars</code>, authored <code>issues</code>, and authored <code>prs</code>. This vignette walks through each new type, what the schema looks like, and a few patterns for turning the data into something you can embed in your profile README.</p>
+<section class="level2"><h2 id="authentication">Authentication<a class="anchor" aria-label="anchor" href="#authentication"></a>
 </h2>
-<p>Every call is routed through <code><a href="https://gh.r-lib.org/reference/gh.html" class="external-link">gh::gh()</a></code>, which reads a
-personal access token from the <code>GITHUB_PAT</code> environment
-variable. Without a token you are held to 60 requests per hour, which is
-not enough for any non-trivial account; with a fine-grained PAT
-(read-only <code>Metadata</code>, <code>Contents</code>, and
-<code>Issues</code>) the limit is 5,000 requests per hour. The
-<code>/search/issues</code> endpoint used by
-<code>include = c("issues", "prs")</code> has its own per-query ceiling
-of 1,000 results.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<p>Every call is routed through <code><a href="https://gh.r-lib.org/reference/gh.html" class="external-link">gh::gh()</a></code>, which reads a personal access token from the <code>GITHUB_PAT</code> environment variable. Without a token you are held to 60 requests per hour, which is not enough for any non-trivial account; with a fine-grained PAT (read-only <code>Metadata</code>, <code>Contents</code>, and <code>Issues</code>) the limit is 5,000 requests per hour. The <code>/search/issues</code> endpoint used by <code>include = c("issues", "prs")</code> has its own per-query ceiling of 1,000 results.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># In your .Renviron or a session:</span></span>
 <span><span class="co"># GITHUB_PAT=ghp_xxx</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"GITHUB_PAT"</span><span class="op">)</span> <span class="op">!=</span> <span class="st">""</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="commits-the-default">Commits (the default)<a class="anchor" aria-label="anchor" href="#commits-the-default"></a>
+</section><section class="level2"><h2 id="commits-the-default">Commits (the default)<a class="anchor" aria-label="anchor" href="#commits-the-default"></a>
 </h2>
-<p>Calling the function with no <code>include</code> argument preserves
-the original behavior: a single tibble of commits, with derived
-<code>date</code>, <code>hour</code>, <code>weekday</code>, and
-<code>year</code> columns ready for the plotting helpers.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>Calling the function with no <code>include</code> argument preserves the original behavior: a single tibble of commits, with derived <code>date</code>, <code>hour</code>, <code>weekday</code>, and <code>year</code> columns ready for the plotting helpers.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mjfrigaard.github.io/ghreadme/">ghreadme</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">commits</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
@@ -120,20 +106,20 @@ the original behavior: a single tibble of commits, with derived
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">commits</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="stars-received-on-your-repos">Stars received on your repos<a class="anchor" aria-label="anchor" href="#stars-received-on-your-repos"></a>
+</section><section class="level2"><h2 id="stars-received-on-your-repos">Stars received on your repos<a class="anchor" aria-label="anchor" href="#stars-received-on-your-repos"></a>
 </h2>
-<p><code>include = "stars"</code> returns one row per non-fork repo you
-own, with the star, fork, and watcher counts plus the language and
-description. Rows are sorted in descending order of stars.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p><code>include = "stars"</code> returns one row per non-fork repo you own, with the star, fork, and watcher counts plus the language and description. Rows are sorted in descending order of stars.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
 <span>  user    <span class="op">=</span> <span class="st">"your-username"</span>,</span>
 <span>  include <span class="op">=</span> <span class="st">"stars"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">stats</span><span class="op">$</span><span class="va">stars</span></span></code></pre></div>
+</div>
 <p>A common use is a “top-starred repos” bar chart in the README:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">stats</span><span class="op">$</span><span class="va">stars</span> <span class="op">|&gt;</span></span>
@@ -150,24 +136,20 @@ description. Rows are sorted in descending order of stars.</p>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="issues-youve-authored-across-github">Issues you’ve authored across GitHub<a class="anchor" aria-label="anchor" href="#issues-youve-authored-across-github"></a>
+</section><section class="level2"><h2 id="issues-youve-authored-across-github">Issues you’ve authored across GitHub<a class="anchor" aria-label="anchor" href="#issues-youve-authored-across-github"></a>
 </h2>
-<p><code>include = "issues"</code> hits the <code>/search/issues</code>
-endpoint with <code>author:&lt;user&gt; type:issue</code>, so it returns
-issues <em>anywhere</em> on GitHub that you opened (not just on your own
-repos). Each row carries <code>repo</code> (<code>owner/name</code>),
-<code>number</code>, <code>title</code>, <code>state</code>,
-<code>created_at</code>, <code>closed_at</code>, and the issue
-<code>url</code>.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p><code>include = "issues"</code> hits the <code>/search/issues</code> endpoint with <code>author:&lt;user&gt; type:issue</code>, so it returns issues <em>anywhere</em> on GitHub that you opened (not just on your own repos). Each row carries <code>repo</code> (<code>owner/name</code>), <code>number</code>, <code>title</code>, <code>state</code>, <code>created_at</code>, <code>closed_at</code>, and the issue <code>url</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
 <span>  user    <span class="op">=</span> <span class="st">"your-username"</span>,</span>
 <span>  include <span class="op">=</span> <span class="st">"issues"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">stats</span><span class="op">$</span><span class="va">issues</span></span></code></pre></div>
+</div>
 <p>A small “issues opened per year, by state” summary:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">stats</span><span class="op">$</span><span class="va">issues</span> <span class="op">|&gt;</span></span>
@@ -175,35 +157,29 @@ repos). Each row carries <code>repo</code> (<code>owner/name</code>),
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">state</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">state</span>, values_from <span class="op">=</span> <span class="va">n</span>, values_fill <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="pull-requests-youve-authored">Pull requests you’ve authored<a class="anchor" aria-label="anchor" href="#pull-requests-youve-authored"></a>
+</section><section class="level2"><h2 id="pull-requests-youve-authored">Pull requests you’ve authored<a class="anchor" aria-label="anchor" href="#pull-requests-youve-authored"></a>
 </h2>
-<p><code>include = "prs"</code> shares the schema of <code>issues</code>
-but filters the search with <code>type:pr</code>. The same
-<code>state</code> field (<code>open</code> or <code>closed</code>)
-applies.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p><code>include = "prs"</code> shares the schema of <code>issues</code> but filters the search with <code>type:pr</code>. The same <code>state</code> field (<code>open</code> or <code>closed</code>) applies.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
 <span>  user    <span class="op">=</span> <span class="st">"your-username"</span>,</span>
 <span>  include <span class="op">=</span> <span class="st">"prs"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">stats</span><span class="op">$</span><span class="va">prs</span></span></code></pre></div>
-<p>A “merge rate” approximation, treating <code>closed</code> PRs as
-merged (the search endpoint does not distinguish merged from
-closed-without-merging; pull the detail endpoint per PR if you need
-that):</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+</div>
+<p>A “merge rate” approximation, treating <code>closed</code> PRs as merged (the search endpoint does not distinguish merged from closed-without-merging; pull the detail endpoint per PR if you need that):</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span><span class="op">$</span><span class="va">prs</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">state</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>pct <span class="op">=</span> <span class="va">n</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="pulling-everything-in-one-call">Pulling everything in one call<a class="anchor" aria-label="anchor" href="#pulling-everything-in-one-call"></a>
+</section><section class="level2"><h2 id="pulling-everything-in-one-call">Pulling everything in one call<a class="anchor" aria-label="anchor" href="#pulling-everything-in-one-call"></a>
 </h2>
-<p>Passing multiple values to <code>include</code> switches the return
-type from a single tibble to a named list, with one element per
-requested type.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p>Passing multiple values to <code>include</code> switches the return type from a single tibble to a named list, with one element per requested type.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
 <span>  user    <span class="op">=</span> <span class="st">"your-username"</span>,</span>
 <span>  emails  <span class="op">=</span> <span class="st">"you@example.com"</span>,</span>
@@ -212,9 +188,10 @@ requested type.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">stats</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "commits" "stars" "issues" "prs"</span></span></code></pre></div>
-<p>A one-shot “profile stats” summary suitable for the top of a profile
-README:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+</div>
+<p>A one-shot “profile stats” summary suitable for the top of a profile README:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Public repos"</span>, <span class="st">"Total stars"</span>, <span class="st">"Commits"</span>, <span class="st">"Issues opened"</span>,</span>
 <span>             <span class="st">"Pull requests opened"</span><span class="op">)</span>,</span>
@@ -228,14 +205,11 @@ README:</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="date-bounds">Date bounds<a class="anchor" aria-label="anchor" href="#date-bounds"></a>
+</section><section class="level2"><h2 id="date-bounds">Date bounds<a class="anchor" aria-label="anchor" href="#date-bounds"></a>
 </h2>
-<p><code>since</code> and <code>until</code> apply to all four types:
-for commits they are passed to the API directly; for issues and pull
-requests they are translated to <code>created:&gt;=YYYY-MM-DD</code> /
-<code>created:&lt;=YYYY-MM-DD</code> qualifiers on the search query.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<p><code>since</code> and <code>until</code> apply to all four types: for commits they are passed to the API directly; for issues and pull requests they are translated to <code>created:&gt;=YYYY-MM-DD</code> / <code>created:&lt;=YYYY-MM-DD</code> qualifiers on the search query.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">this_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
 <span>  user    <span class="op">=</span> <span class="st">"your-username"</span>,</span>
 <span>  emails  <span class="op">=</span> <span class="st">"you@example.com"</span>,</span>
@@ -243,16 +217,11 @@ requests they are translated to <code>created:&gt;=YYYY-MM-DD</code> /
 <span>  include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"commits"</span>, <span class="st">"issues"</span>, <span class="st">"prs"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="embedding-in-your-readme">Embedding in your README<a class="anchor" aria-label="anchor" href="#embedding-in-your-readme"></a>
+</section><section class="level2"><h2 id="embedding-in-your-readme">Embedding in your README<a class="anchor" aria-label="anchor" href="#embedding-in-your-readme"></a>
 </h2>
-<p>The simplest pattern is to call <code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code>
-once at the top of <code>README.Rmd</code> (with <code>include</code>
-set to whatever you want to show), then drop small tables or plots into
-the body. Because the call hits the API every knit, pair it with the
-scheduled rebuild from <code><a href="../reference/use_profile_readme_action.html">use_profile_readme_action()</a></code> so the
-numbers stay fresh.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>The simplest pattern is to call <code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> once at the top of <code>README.Rmd</code> (with <code>include</code> set to whatever you want to show), then drop small tables or plots into the body. Because the call hits the API every knit, pair it with the scheduled rebuild from <code><a href="../reference/use_profile_readme_action.html">use_profile_readme_action()</a></code> so the numbers stay fresh.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># In README.Rmd:</span></span>
 <span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_git_commits.html">collect_git_commits</a></span><span class="op">(</span></span>
 <span>  user    <span class="op">=</span> <span class="st">"your-username"</span>,</span>
@@ -262,25 +231,162 @@ numbers stay fresh.</p>
 <span></span>
 <span><span class="co"># Then drop a chart or table into the README body</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="related-vignettes">Related vignettes<a class="anchor" aria-label="anchor" href="#related-vignettes"></a>
+</section><section class="level2"><h2 id="related-vignettes">Related vignettes<a class="anchor" aria-label="anchor" href="#related-vignettes"></a>
 </h2>
 <ul>
 <li>
-<a href="ghreadme.html"><code>vignette("ghreadme")</code></a>;
-end-to-end scaffolding of a profile <code>README.Rmd</code> and the
-GitHub Action that re-knits it on a schedule.</li>
+<a href="ghreadme.html"><code>vignette("ghreadme")</code></a>; end-to-end scaffolding of a profile <code>README.Rmd</code> and the GitHub Action that re-knits it on a schedule.</li>
 <li>
-<a href="viz-git-gif.html"><code>vignette("viz-git-gif")</code></a>;
-turning the commit visualization functions
-(<code><a href="../reference/calendar_heatmap_plot.html">calendar_heatmap_plot()</a></code>, <code><a href="../reference/punchcard_plot.html">punchcard_plot()</a></code>,
-<code><a href="../reference/cumulative_line_plot.html">cumulative_line_plot()</a></code>) into animated GIFs.</li>
-</ul>
-</div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+<a href="viz-git-gif.html"><code>vignette("viz-git-gif")</code></a>; turning the commit visualization functions (<code><a href="../reference/calendar_heatmap_plot.html">calendar_heatmap_plot()</a></code>, <code><a href="../reference/punchcard_plot.html">punchcard_plot()</a></code>, <code><a href="../reference/cumulative_line_plot.html">cumulative_line_plot()</a></code>) into animated GIFs.</li>
+</ul></section><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'light-border',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config);
+    }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>
-
 
 
     <footer><div class="pkgdown-footer-left">

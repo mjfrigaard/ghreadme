@@ -12,7 +12,9 @@
 <link href="../deps/IBM_Plex_Sans_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting started with ghreadme">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="ghreadme_files/libs/quarto-html/popper.min.js"></script><script src="ghreadme_files/libs/quarto-html/tippy.umd.min.js"></script><link href="ghreadme_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ghreadme_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting started with ghreadme">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -37,7 +39,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/call-stacks.html">Call stacks</a></li>
-    <li><a class="dropdown-item" href="../articles/complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-health.html">Code health</a></li>
     <li><a class="dropdown-item" href="../articles/gh-stats.html">Pulling stars, issues, and pull requests</a></li>
     <li><a class="dropdown-item" href="../articles/viz-git-gif.html">Animating Git visualizations with gifski</a></li>
   </ul>
@@ -61,55 +64,40 @@
 
 
   </div>
-</nav><div class="container template-article">
-
-
-
-
+</nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Getting started with ghreadme</h1>
-            
-      
 
-      <div class="d-none name"><code>ghreadme.Rmd</code></div>
+
+
+
+
+      <div class="d-none name"><code></code></div>
     </div>
 
-    
-    
-<p>GitHub gives every user a “profile” repository (the one named the
-same as your username) whose <code>README.md</code> is rendered on your
-profile page. <code>ghreadme</code> lets you author that file as
-<code>README.Rmd</code> so the intro text, GitHub stats, and any
-embedded GIFs stay in sync with the underlying R code.</p>
+
+
+
+
+
+    <p>GitHub gives every user a “profile” repository (the one named the same as your username) whose <code>README.md</code> is rendered on your profile page. <code>ghreadme</code> lets you author that file as <code>README.Rmd</code> so the intro text, GitHub stats, and any embedded GIFs stay in sync with the underlying R code.</p>
 <p>This vignette walks through the typical setup:</p>
-<ol style="list-style-type: decimal">
+<ol type="1">
 <li>Create the profile repo on GitHub.</li>
-<li>Scaffold a <code>README.Rmd</code> with
-<code><a href="../reference/use_profile_readme.html">use_profile_readme()</a></code>.</li>
+<li>Scaffold a <code>README.Rmd</code> with <code><a href="../reference/use_profile_readme.html">use_profile_readme()</a></code>.</li>
 <li>Knit and commit.</li>
-<li>Optionally automate the rebuild with
-<code><a href="../reference/use_profile_readme_action.html">use_profile_readme_action()</a></code>.</li>
+<li>Optionally automate the rebuild with <code><a href="../reference/use_profile_readme_action.html">use_profile_readme_action()</a></code>.</li>
 </ol>
-<div class="section level2">
-<h2 id="create-the-profile-repo">1. Create the profile repo<a class="anchor" aria-label="anchor" href="#create-the-profile-repo"></a>
+<section class="level2"><h2 id="create-the-profile-repo">1. Create the profile repo<a class="anchor" aria-label="anchor" href="#create-the-profile-repo"></a>
 </h2>
-<p>On GitHub, create a new repository whose name matches your username
-exactly (for example, a user <code>mjfrigaard</code> would create
-<code>https://github.com/mjfrigaard/mjfrigaard</code>). Clone it locally
-and open it in RStudio (or your editor of choice). The remaining steps
-assume that repo is the working directory.</p>
-</div>
-<div class="section level2">
-<h2 id="scaffold-the-readme">2. Scaffold the README<a class="anchor" aria-label="anchor" href="#scaffold-the-readme"></a>
+<p>On GitHub, create a new repository whose name matches your username exactly (for example, a user <code>mjfrigaard</code> would create <code>https://github.com/mjfrigaard/mjfrigaard</code>). Clone it locally and open it in RStudio (or your editor of choice). The remaining steps assume that repo is the working directory.</p>
+</section><section class="level2"><h2 id="scaffold-the-readme">2. Scaffold the README<a class="anchor" aria-label="anchor" href="#scaffold-the-readme"></a>
 </h2>
-<p><code><a href="../reference/use_profile_readme.html">use_profile_readme()</a></code> writes a starter
-<code>README.Rmd</code> into the current directory. The optional
-arguments fill in placeholders inside the template; omit them and the
-function writes <code>"Your Name"</code>-style placeholders you can edit
-by hand.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/use_profile_readme.html">use_profile_readme()</a></code> writes a starter <code>README.Rmd</code> into the current directory. The optional arguments fill in placeholders inside the template; omit them and the function writes <code>"Your Name"</code>-style placeholders you can edit by hand.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mjfrigaard.github.io/ghreadme/">ghreadme</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/use_profile_readme.html">use_profile_readme</a></span><span class="op">(</span></span>
@@ -120,77 +108,61 @@ by hand.</p>
 <span>  collab   <span class="op">=</span> <span class="st">"#rstats packages for data science."</span>,</span>
 <span>  username <span class="op">=</span> <span class="st">"mjfrigaard"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+</div>
 <p>The result is a <code>README.Rmd</code> with three chunks:</p>
 <ul>
 <li>
-<code><a href="../reference/who_am_i.html">who_am_i()</a></code>; the intro lines that appear at the top of
-your profile.</li>
+<code><a href="../reference/who_am_i.html">who_am_i()</a></code>; the intro lines that appear at the top of your profile.</li>
 <li>
-<code><a href="../reference/gh_badges.html">gh_badges()</a></code>; the vercel-hosted GitHub summary
-cards.</li>
-<li>A commented-out block for <code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> and
-<code><a href="../reference/so_rep.html">so_rep()</a></code> you can flip on by setting
-<code>eval = TRUE</code> and uncommenting the surrounding HTML
-comment.</li>
+<code><a href="../reference/gh_badges.html">gh_badges()</a></code>; the vercel-hosted GitHub summary cards.</li>
+<li>A commented-out block for <code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> and <code><a href="../reference/so_rep.html">so_rep()</a></code> you can flip on by setting <code>eval = TRUE</code> and uncommenting the surrounding HTML comment.</li>
 </ul>
-<p>By default the function refuses to overwrite an existing
-<code>README.Rmd</code>. Pass <code>overwrite = TRUE</code> if you want
-to regenerate the scaffold.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>By default the function refuses to overwrite an existing <code>README.Rmd</code>. Pass <code>overwrite = TRUE</code> if you want to regenerate the scaffold.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/use_profile_readme.html">use_profile_readme</a></span><span class="op">(</span>username <span class="op">=</span> <span class="st">"mjfrigaard"</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level2">
-<h2 id="knit-and-commit">3. Knit and commit<a class="anchor" aria-label="anchor" href="#knit-and-commit"></a>
+</section><section class="level2"><h2 id="knit-and-commit">3. Knit and commit<a class="anchor" aria-label="anchor" href="#knit-and-commit"></a>
 </h2>
-<p>Render the file with <code><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">rmarkdown::render()</a></code> (or the
-<em>Knit</em> button in RStudio). This regenerates
-<code>README.md</code>, which is the file GitHub actually shows on your
-profile page.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p>Render the file with <code><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">rmarkdown::render()</a></code> (or the <em>Knit</em> button in RStudio). This regenerates <code>README.md</code>, which is the file GitHub actually shows on your profile page.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">rmarkdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgs.rstudio.com/rmarkdown/reference/render.html" class="external-link">render</a></span><span class="op">(</span><span class="st">"README.Rmd"</span><span class="op">)</span></span></code></pre></div>
+</div>
 <p>Commit both files:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">git</span> add README.Rmd README.md</span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"initial profile README"</span></span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">git</span> push</span></code></pre></div>
-<p>Visit <code>https://github.com/&lt;username&gt;</code> to see the
-rendered result.</p>
-</div>
-<div class="section level2">
-<h2 id="automate-the-rebuild">4. Automate the rebuild<a class="anchor" aria-label="anchor" href="#automate-the-rebuild"></a>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add README.Rmd README.md</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"initial profile README"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push</span></code></pre></div>
+<p>Visit <code>https://github.com/&lt;username&gt;</code> to see the rendered result.</p>
+</section><section class="level2"><h2 id="automate-the-rebuild">4. Automate the rebuild<a class="anchor" aria-label="anchor" href="#automate-the-rebuild"></a>
 </h2>
-<p>Profile READMEs feel best when the stats and (optional) GIF stay
-current. <code><a href="../reference/use_profile_readme_action.html">use_profile_readme_action()</a></code> drops a GitHub Actions
-workflow into <code>.github/workflows/profile-readme.yaml</code>
-that:</p>
+<p>Profile READMEs feel best when the stats and (optional) GIF stay current. <code><a href="../reference/use_profile_readme_action.html">use_profile_readme_action()</a></code> drops a GitHub Actions workflow into <code>.github/workflows/profile-readme.yaml</code> that:</p>
 <ul>
-<li>runs on a cron schedule (default: Sunday 06:00 UTC) and on manual
-dispatch;</li>
-<li>installs <code>ghreadme</code> (and <code>rmarkdown</code>,
-<code>ggplot2</code>, <code>gifski</code>);</li>
+<li>runs on a cron schedule (default: Sunday 06:00 UTC) and on manual dispatch;</li>
+<li>installs <code>ghreadme</code> (and <code>rmarkdown</code>, <code>ggplot2</code>, <code>gifski</code>);</li>
 <li>renders <code>README.Rmd</code>;</li>
-<li>commits the regenerated <code>README.md</code> (and any GIF
-artifacts) if anything changed.</li>
+<li>commits the regenerated <code>README.md</code> (and any GIF artifacts) if anything changed.</li>
 </ul>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/use_profile_readme_action.html">use_profile_readme_action</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Override the schedule by passing a different cron expression:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/use_profile_readme_action.html">use_profile_readme_action</a></span><span class="op">(</span>cron <span class="op">=</span> <span class="st">"0 6 * * 1"</span><span class="op">)</span>  <span class="co"># Mondays at 06:00 UTC</span></span></code></pre></div>
-<p>If you maintain your own fork of <code>ghreadme</code>, point the
-workflow at it with the <code>repo</code> argument:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/use_profile_readme_action.html">use_profile_readme_action</a></span><span class="op">(</span>repo <span class="op">=</span> <span class="st">"your-user/your-fork"</span><span class="op">)</span></span></code></pre></div>
-<p>Commit the workflow file and push:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">git</span> add .github/workflows/profile-readme.yaml</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"schedule profile README rebuild"</span></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">git</span> push</span></code></pre></div>
-<p>The workflow needs write access on the contents of the repo to push
-the regenerated <code>README.md</code> back; it requests this via
-<code>permissions: contents: write</code> in the YAML, which is enabled
-by default for repos owned by your account.</p>
 </div>
-<div class="section level2">
-<h2 id="what-gets-rendered">What gets rendered<a class="anchor" aria-label="anchor" href="#what-gets-rendered"></a>
+<p>Override the schedule by passing a different cron expression:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/use_profile_readme_action.html">use_profile_readme_action</a></span><span class="op">(</span>cron <span class="op">=</span> <span class="st">"0 6 * * 1"</span><span class="op">)</span>  <span class="co"># Mondays at 06:00 UTC</span></span></code></pre></div>
+</div>
+<p>If you maintain your own fork of <code>ghreadme</code>, point the workflow at it with the <code>repo</code> argument:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/use_profile_readme_action.html">use_profile_readme_action</a></span><span class="op">(</span>repo <span class="op">=</span> <span class="st">"your-user/your-fork"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<p>Commit the workflow file and push:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .github/workflows/profile-readme.yaml</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"schedule profile README rebuild"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push</span></code></pre></div>
+<p>The workflow needs write access on the contents of the repo to push the regenerated <code>README.md</code> back; it requests this via <code>permissions: contents: write</code> in the YAML, which is enabled by default for repos owned by your account.</p>
+</section><section class="level2"><h2 id="what-gets-rendered">What gets rendered<a class="anchor" aria-label="anchor" href="#what-gets-rendered"></a>
 </h2>
 <p>A scaffolded README produces roughly this on your profile page:</p>
 <pre><code>     👋 Hi, my name is Martin.
@@ -204,29 +176,162 @@ by default for repos owned by your account.</p>
      💞 I'd love to collaborate on #rstats packages for data science.
 
      📫 Want to connect? Use the badges below...</code></pre>
-<p>followed by the GitHub summary cards from
-<code><a href="../reference/gh_badges.html">gh_badges()</a></code>.</p>
-</div>
-<div class="section level2">
-<h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
+<p>followed by the GitHub summary cards from <code><a href="../reference/gh_badges.html">gh_badges()</a></code>.</p>
+</section><section class="level2"><h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
 <ul>
 <li>
-<a href="viz-git-gif.html"><code>vignette("viz-git-gif")</code></a>
-covers turning the visualization functions
-(<code><a href="../reference/calendar_heatmap_plot.html">calendar_heatmap_plot()</a></code>, <code><a href="../reference/punchcard_plot.html">punchcard_plot()</a></code>,
-<code><a href="../reference/cumulative_line_plot.html">cumulative_line_plot()</a></code>) into animated GIFs you can embed in
-the README.</li>
-<li>The <code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> chunk inside the scaffold writes
-<code>intro.gif</code> next to <code>README.Rmd</code>; uncomment it and
-add <code>![](intro.gif)</code> above the badges to replace the
-plain-text intro with an animation.</li>
-</ul>
-</div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+<a href="viz-git-gif.html"><code>vignette("viz-git-gif")</code></a> covers turning the visualization functions (<code><a href="../reference/calendar_heatmap_plot.html">calendar_heatmap_plot()</a></code>, <code><a href="../reference/punchcard_plot.html">punchcard_plot()</a></code>, <code><a href="../reference/cumulative_line_plot.html">cumulative_line_plot()</a></code>) into animated GIFs you can embed in the README.</li>
+<li>The <code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> chunk inside the scaffold writes <code>intro.gif</code> next to <code>README.Rmd</code>; uncomment it and add <code>![](intro.gif)</code> above the badges to replace the plain-text intro with an animation.</li>
+</ul></section><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'light-border',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config);
+    }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>
-
 
 
     <footer><div class="pkgdown-footer-left">

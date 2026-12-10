@@ -12,7 +12,9 @@
 <link href="../deps/IBM_Plex_Sans_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Call stacks">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="call-stacks_files/libs/quarto-html/popper.min.js"></script><script src="call-stacks_files/libs/quarto-html/tippy.umd.min.js"></script><link href="call-stacks_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="call-stacks_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Call stacks">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -37,7 +39,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/call-stacks.html">Call stacks</a></li>
-    <li><a class="dropdown-item" href="../articles/complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-complexity.html">Code complexity</a></li>
+    <li><a class="dropdown-item" href="../articles/code-health.html">Code health</a></li>
     <li><a class="dropdown-item" href="../articles/gh-stats.html">Pulling stars, issues, and pull requests</a></li>
     <li><a class="dropdown-item" href="../articles/viz-git-gif.html">Animating Git visualizations with gifski</a></li>
   </ul>
@@ -61,47 +64,36 @@
 
 
   </div>
-</nav><div class="container template-article">
-
-
-
-
+</nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Call stacks</h1>
-            
-      
 
-      <div class="d-none name"><code>call-stacks.Rmd</code></div>
+
+
+
+
+      <div class="d-none name"><code></code></div>
     </div>
 
-    
-    
-<p>Most ghreadme functions are one plot or one file template, and they
-call no other ghreadme functions. Three do more:
-<code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> gathers GitHub activity,
-<code><a href="../reference/gh_badges.html">gh_badges()</a></code> builds badge links, and
-<code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> writes an animated intro. This article shows
-how each one connects to the helpers in <code>R/</code>.</p>
-<p>The trees below come from <a href="https://mjfrigaard.github.io/stackcallr/" class="external-link"><code>stackcallr</code></a>.
-<code>call_tree_dir()</code> parses the files in <code>R/</code> without
-running them. <code>include_ns</code> adds the calls into
-<code>purrr</code>, <code>glue</code>, and <code>cli</code>.</p>
-<div class="section level2">
-<h2 id="collect_git_commits">collect_git_commits()<a class="anchor" aria-label="anchor" href="#collect_git_commits"></a>
+
+
+
+
+
+    <p>Most ghreadme functions are one plot or one file template, and they call no other ghreadme functions. Three do more: <code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> gathers GitHub activity, <code><a href="../reference/gh_badges.html">gh_badges()</a></code> builds badge links, and <code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> writes an animated intro. This article shows how each one connects to the helpers in <code>R/</code>.</p>
+<p>The trees below come from <a href="https://mjfrigaard.github.io/stackcallr/" class="external-link"><code>stackcallr</code></a>. <code>call_tree_dir()</code> parses the files in <code>R/</code> without running them. <code>include_ns</code> adds the calls into <code>purrr</code>, <code>glue</code>, and <code>cli</code>.</p>
+<section class="level2"><h2 id="collect_git_commits">collect_git_commits()<a class="anchor" aria-label="anchor" href="#collect_git_commits"></a>
 </h2>
-<p><code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> sends each part of the
-<code>include</code> argument to its own internal helper. Commits come
-from <code>.gh_collect_commits()</code>, which loops over the
-repositories with <code>purrr</code>. Stars come from
-<code>.gh_collect_stars()</code>, and issues and pull requests both come
-from <code>.gh_collect_search()</code>.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/collect_git_commits.html">collect_git_commits()</a></code> sends each part of the <code>include</code> argument to its own internal helper. Commits come from <code>.gh_collect_commits()</code>, which loops over the repositories with <code>purrr</code>. Stars come from <code>.gh_collect_stars()</code>, and issues and pull requests both come from <code>.gh_collect_search()</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">stackcallr</span><span class="fu">::</span><span class="fu"><a href="https://mjfrigaard.github.io/stackcallr/reference/call_tree_dir.html" class="external-link">call_tree_dir</a></span><span class="op">(</span><span class="st">"../R"</span>,</span>
 <span>  root <span class="op">=</span> <span class="st">"collect_git_commits"</span>,</span>
 <span>  include_ns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"purrr"</span>, <span class="st">"glue"</span>, <span class="st">"cli"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
 <pre><code>█─collect_git_commits
 ├─█─.gh_collect_commits
 │ ├─map
@@ -109,49 +101,190 @@ from <code>.gh_collect_search()</code>.</p>
 ├─.gh_collect_stars
 └─.gh_collect_search</code></pre>
 </div>
-<div class="section level2">
-<h2 id="gh_badges">gh_badges()<a class="anchor" aria-label="anchor" href="#gh_badges"></a>
+</div>
+</section><section class="level2"><h2 id="gh_badges">gh_badges()<a class="anchor" aria-label="anchor" href="#gh_badges"></a>
 </h2>
-<p><code><a href="../reference/gh_badges.html">gh_badges()</a></code> turns each badge name into a card path with
-<code>get_gh_badge()</code>. For several badges it maps over them with
-<code><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">purrr::map_vec()</a></code>; for one badge it calls
-<code>get_gh_badge()</code> directly. <code>glue()</code> then writes
-the Markdown image link.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/gh_badges.html">gh_badges()</a></code> turns each badge name into a card path with <code>get_gh_badge()</code>. For several badges it maps over them with <code><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">purrr::map_vec()</a></code>; for one badge it calls <code>get_gh_badge()</code> directly. <code>glue()</code> then writes the Markdown image link.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">stackcallr</span><span class="fu">::</span><span class="fu"><a href="https://mjfrigaard.github.io/stackcallr/reference/call_tree_dir.html" class="external-link">call_tree_dir</a></span><span class="op">(</span><span class="st">"../R"</span>,</span>
 <span>  root <span class="op">=</span> <span class="st">"gh_badges"</span>,</span>
 <span>  include_ns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"purrr"</span>, <span class="st">"glue"</span>, <span class="st">"cli"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
 <pre><code>█─gh_badges
 ├─█─map_vec
 │ └─get_gh_badge
 ├─glue
 └─get_gh_badge</code></pre>
 </div>
-<div class="section level2">
-<h2 id="who_am_i_gif">who_am_i_gif()<a class="anchor" aria-label="anchor" href="#who_am_i_gif"></a>
+</div>
+</section><section class="level2"><h2 id="who_am_i_gif">who_am_i_gif()<a class="anchor" aria-label="anchor" href="#who_am_i_gif"></a>
 </h2>
-<p><code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> writes one message for each argument with
-<code>glue()</code>, saves a <code>ggplot2</code> frame for each
-message, and hands the frames to <code><a href="../reference/make_gif.html">make_gif()</a></code>. Both functions
-stop with <code>cli_abort()</code>: <code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> when
-<code>ggplot2</code> is missing, and <code><a href="../reference/make_gif.html">make_gif()</a></code> when
-<code>gifski</code> is missing or no frames were written.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> writes one message for each argument with <code>glue()</code>, saves a <code>ggplot2</code> frame for each message, and hands the frames to <code><a href="../reference/make_gif.html">make_gif()</a></code>. Both functions stop with <code>cli_abort()</code>: <code><a href="../reference/who_am_i_gif.html">who_am_i_gif()</a></code> when <code>ggplot2</code> is missing, and <code><a href="../reference/make_gif.html">make_gif()</a></code> when <code>gifski</code> is missing or no frames were written.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">stackcallr</span><span class="fu">::</span><span class="fu"><a href="https://mjfrigaard.github.io/stackcallr/reference/call_tree_dir.html" class="external-link">call_tree_dir</a></span><span class="op">(</span><span class="st">"../R"</span>,</span>
 <span>  root <span class="op">=</span> <span class="st">"who_am_i_gif"</span>,</span>
 <span>  include_ns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"purrr"</span>, <span class="st">"glue"</span>, <span class="st">"cli"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
 <pre><code>█─who_am_i_gif
 ├─cli_abort
 ├─glue
 └─█─make_gif
   └─cli_abort</code></pre>
 </div>
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+</div>
+</section><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'light-border',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config);
+    }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>
-
 
 
     <footer><div class="pkgdown-footer-left">

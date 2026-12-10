@@ -63,7 +63,7 @@ who_am_i_gif <- function(name, likes, learn, work, collab,
   n <- length(messages)
 
   # Unique temp dir per call to avoid stale frames from previous runs
-  frame_dir <- file.path(tempdir(), paste0("who-am-i-frames-", as.integer(Sys.time())))
+  frame_dir <- tempfile("who-am-i-frames-")
   dir.create(frame_dir, showWarnings = FALSE, recursive = TRUE)
 
   for (i in seq_along(messages)) {
